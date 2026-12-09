@@ -10,7 +10,7 @@ Lies [README](README.md) zur Orientierung und [GOALS](GOALS.md) für Zweck und A
 
 Die meisten Codeänderungen brauchen keine Doku-Änderung; Quellcode und Tests sind die Quelle der Wahrheit.
 
-- **Ziele:** [GOALS.md](GOALS.md) ist der Maßstab für Änderungen und Abwägungen. Änderungen daran nur mit ausdrücklicher Freigabe des Projektinhabers des genauen Wortlauts.
+- **Ziele:** [GOALS.md](GOALS.md) ist der Maßstab für Änderungen und Abwägungen. Änderungen daran nur, wenn der Projektinhaber den genauen Wortlaut ausdrücklich freigibt.
 - **Verhaltensänderungen:** Gewünschtes Verhalten in Code und gezielten Tests ausdrücken. Die kleinste nutzbare Einheit umsetzen.
 - **Optionale Doku (nur bei echtem Bedarf, nie als leere Platzhalter):**
   - `docs/decisions.md`: Nur anlegen, wenn der Projektinhaber ausdrücklich eine nicht offensichtliche Architektur- oder Produktleitplanke festlegt, die man aus Code und Tests falsch erraten, neu verhandeln oder „reparieren“ könnte (2–4 Zeilen, nur aktueller Stand, Links auf erzwingende Quellen und Issue/PR; bei Änderung an Ort und Stelle umschreiben oder entfernen, nie anhängen).
