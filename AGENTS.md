@@ -10,10 +10,10 @@ Lies [README](README.md) zur Orientierung und [GOALS](GOALS.md) für Zweck und A
 
 Die meisten Codeänderungen brauchen keine Doku-Änderung; Quellcode und Tests sind die Quelle der Wahrheit.
 
-- **Ziele:** [GOALS.md](GOALS.md) ist der Maßstab für Änderungen und Abwägungen. Änderungen daran nur mit Christians ausdrücklicher Freigabe des genauen Wortlauts.
+- **Ziele:** [GOALS.md](GOALS.md) ist der Maßstab für Änderungen und Abwägungen. Änderungen daran nur mit ausdrücklicher Freigabe des Projektinhabers des genauen Wortlauts.
 - **Verhaltensänderungen:** Gewünschtes Verhalten in Code und gezielten Tests ausdrücken. Die kleinste nutzbare Einheit umsetzen.
 - **Optionale Doku (nur bei echtem Bedarf, nie als leere Platzhalter):**
-  - `docs/decisions.md`: Nur anlegen, wenn Christian ausdrücklich eine nicht offensichtliche Architektur- oder Produktleitplanke festlegt, die man aus Code und Tests falsch erraten, neu verhandeln oder „reparieren“ könnte (2–4 Zeilen, nur aktueller Stand, Links auf erzwingende Quellen und Issue/PR; bei Änderung an Ort und Stelle umschreiben oder entfernen, nie anhängen).
+  - `docs/decisions.md`: Nur anlegen, wenn der Projektinhaber ausdrücklich eine nicht offensichtliche Architektur- oder Produktleitplanke festlegt, die man aus Code und Tests falsch erraten, neu verhandeln oder „reparieren“ könnte (2–4 Zeilen, nur aktueller Stand, Links auf erzwingende Quellen und Issue/PR; bei Änderung an Ort und Stelle umschreiben oder entfernen, nie anhängen).
   - [docs/architecture.md](docs/architecture.md): Aktualisieren, wenn sich echte System- oder Sicherheitsgrenzen ändern.
   - [docs/operations.md](docs/operations.md): Aktualisieren, wenn sich Einrichtung, Migration, Veröffentlichung, Sicherung, Wiederherstellung oder Diagnose tatsächlich ändern.
 - **Kein Prozessballast in Git:** Keine Feature-Specs in Prosa, `FEATURES.md`, Feld-/Methodenaufzählungen, erzählter Kontrollfluss, Umsetzungspläne, Recherchenotizen, Laufprotokolle oder datierten Freigabenachweise. Issue und Pull Request tragen Pläne, Fortschritt, Entscheidungen und bereinigte Nachweise. Der letzte spec-getriebene Stand trägt den Tag `pre-lean-balance`.
@@ -23,7 +23,7 @@ Die meisten Codeänderungen brauchen keine Doku-Änderung; Quellcode und Tests s
 ## Leitplanken
 
 - **Plattform:** Eine PWA auf GitHub Pages mit Supabase Free (Auth und PostgreSQL). Kein eigenes Backend, keine nativen Apps, keine kostenpflichtigen Tarife oder Zusatzdienste (Budget 0 €).
-- **Zugang:** Genau zwei freigeschaltete Konten über `private.members`; öffentliche Registrierung und anonyme Anmeldung bleiben aus. Row Level Security schützt alle Familiendaten; App-Code und Anmeldeseite dürfen öffentlich sein.
+- **Zugang:** Höchstens zwei freigeschaltete Konten (eines je Rolle) über `private.members`; öffentliche Registrierung und anonyme Anmeldung bleiben aus. Row Level Security schützt alle Familiendaten; App-Code und Anmeldeseite dürfen öffentlich sein.
 - **Schlüssel:** Im Frontend und in GitHub-Variablen nur Projekt-URL und Publishable-/Anon-Key. Administrative Schlüssel, Tokens und Passwörter nie in Web-App oder Repository.
 - **Datensparsamkeit:** Keine Werbe-, Analyse- oder Tracking-Dienste, keine externen Schriftarten.
 - **Migrationen:** Veröffentlichte Migrationen werden nie geändert; neue Migrationen sind additiv und halten ältere Clients lauffähig. Die Datenbank wird vor dem passenden Client produktiv aktualisiert ([docs/operations.md](docs/operations.md)).
@@ -32,8 +32,8 @@ Die meisten Codeänderungen brauchen keine Doku-Änderung; Quellcode und Tests s
 
 - **Issues:** GitHub-Issues für geparkte Ideen, Fehler, mehrstufige Arbeit oder offene Entscheidungen. Kleine, klare Einzeländerungen brauchen kein Issue. Verknüpfte Issues mit `Closes #N` schließen. Keine Jira-Referenzen. Das Repository ist öffentlich: Issues und PRs neutral formulieren, ohne Namen, Messwerte oder Betriebsdetails.
 - **Branches und PRs:** Auf einem Branch arbeiten und einen Pull Request gegen `main` mit kurzer Zusammenfassung öffnen: was, warum, was geprüft wurde (oder nicht). Squash-Merge hält `main` linear.
-- **End-to-end delivery (default):** Eine beauftragte Änderung wird durchgängig geliefert, sofern Christian nicht ausdrücklich beim PR anhalten will: mit gezielten Tests umsetzen, lokale Checks ausführen, PR öffnen, unabhängiges Code-Review (anderes Modell oder frischer Agent-Durchgang) durchführen, echte Befunde beheben, Checks wiederholen, auf die CI warten und per Squash nach `main` mergen. Die Lieferung endet mit dem Merge; Veröffentlichen ist ein Release-Cut. Ebenfalls beim PR anhalten, wenn Christian eine Änderung zurückhält oder eine fehlende Entscheidung, eine produktive Migration oder ein manueller Betriebsschritt seine Eingabe braucht.
-- **Releases (expliziter Release-Cut):** Ein Merge nach `main` veröffentlicht nichts. Produktive Migrationen und die Veröffentlichung auf GitHub Pages erfolgen nur auf Christians ausdrückliche Anweisung. Releases sind datierte Tags (`YYYY-MM-DD`, am selben Tag `.2`, `.3`, Europe/Berlin), erstellt mit `scripts/release.py`, das anschließend den manuellen Workflow „Publish GitHub Pages“ startet; siehe [docs/operations.md](docs/operations.md).
+- **End-to-end delivery (default):** Eine beauftragte Änderung wird durchgängig geliefert, sofern der Projektinhaber nicht ausdrücklich beim PR anhalten will: mit gezielten Tests umsetzen, lokale Checks ausführen, PR öffnen, unabhängiges Code-Review (anderes Modell oder frischer Agent-Durchgang) durchführen, echte Befunde beheben, Checks wiederholen, auf die CI warten und per Squash nach `main` mergen. Die Lieferung endet mit dem Merge; Veröffentlichen ist ein Release-Cut. Ebenfalls beim PR anhalten, wenn der Projektinhaber eine Änderung zurückhält oder eine fehlende Entscheidung, eine produktive Migration oder ein manueller Betriebsschritt seine Entscheidung braucht.
+- **Releases (expliziter Release-Cut):** Ein Merge nach `main` veröffentlicht nichts. Produktive Migrationen und die Veröffentlichung auf GitHub Pages erfolgen nur auf ausdrückliche Anweisung des Projektinhabers. Releases sind datierte Tags (`YYYY-MM-DD`, am selben Tag `.2`, `.3`, Europe/Berlin), erstellt mit `scripts/release.py`, das anschließend den manuellen Workflow „Publish GitHub Pages“ startet; siehe [docs/operations.md](docs/operations.md).
 
 ## Prüfen
 

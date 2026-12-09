@@ -14,7 +14,7 @@ npm run dev
 npx supabase@2.117.0 stop                         # Daten bleiben erhalten
 ```
 
-Eine bereits eingerichtete Instanz mit `npx supabase@2.117.0 start` starten. `start-test-supabase.mjs` wendet jede Migration samt Nachweis transaktional an und bricht bei vorhandenen Phililog-Tabellen ab; es ist kein Reset. `supabase db reset` löscht lokale Daten und ist kein normaler Startschritt. Ältere lokale Instanzen erhalten fehlende Migrationen nur über die Helfer `scripts/apply-local-*-migration.mjs`. Lokal ausschließlich erfundene Daten erfassen.
+Eine bereits eingerichtete Instanz mit `npx supabase@2.117.0 start` starten. `start-test-supabase.mjs` wendet jede Migration samt Nachweis transaktional an und bricht bei vorhandenen Phililog-Tabellen ab; es ist kein Reset. `supabase db reset` löscht lokale Daten und ist kein normaler Startschritt. Bestehende lokale Instanzen erhalten fehlende Migrationen 017–019 und 023 über `scripts/apply-local-game-migration.mjs` bzw. `scripts/apply-local-caregiver-migration.mjs`; andere fehlende Migrationen transaktional einspielen, in `supabase_migrations.schema_migrations` erfassen und den Schemacache erneuern. Für eine lokale Instanz mit alten Rollenwerten `node scripts/test-local-supabase.mjs --existing-local-identities` verwenden. Der Zugriffstest leert den lokalen Spielstand vorübergehend und stellt ihn wieder her; währenddessen nicht in der lokalen Vorschau spielen. Lokal ausschließlich erfundene Daten erfassen.
 
 ## Ersteinrichtung
 
@@ -29,18 +29,18 @@ Passwörter setzt ein Projektadministrator administrativ zurück. Bei verlorenem
 
 ## Administrativer Zugang
 
-Für Migrationen per Management API einen Supabase-Access-Token mit Ablaufdatum erstellen, möglichst auf das Projekt und Database/Migrations Read-write beschränkt. Einrichten und prüfen:
+Für Migrationen per Management API einen Supabase-Access-Token mit Ablaufdatum erstellen, auf das Projekt und Database/Migrations Read-write beschränkt. Fehlt die Projekteingrenzung, vor Verwendung eines kontoweiten Classic-Tokens erst klären. Einrichten und prüfen:
 
 ```sh
 PHILILOG_SUPABASE_PROJECT=<projektkennung> python3 scripts/setup-supabase-access.py          # Token verdeckt eingeben
 PHILILOG_SUPABASE_PROJECT=<projektkennung> python3 scripts/setup-supabase-access.py --check
 ```
 
-Das Skript speichert den Token erst nach erfolgreicher Prüfung unter `~/.config/phililog/supabase-access-token` (0600). Token nie in Chat, Befehlsargumente, Vite- oder GitHub-Variablen kopieren.
+Das Skript prüft nur lesend (`SELECT 1`) und speichert den Token erst nach Erfolg unter `~/.config/phililog/supabase-access-token` (Verzeichnis 0700, Datei 0600); ein vorhandener Token bleibt bei fehlgeschlagener Prüfung erhalten. `--check` beweist keine Schreibrechte. Widerruf und Erneuerung in den Supabase-Access-Token-Einstellungen. Token nie in Chat, Befehlsargumente, Vite- oder GitHub-Variablen kopieren.
 
 ## Release-Cut
 
-Nur auf Christians ausdrückliche Anweisung, von einem sauberen `main` gleich `origin/main` mit grüner CI `Check`:
+Nur auf ausdrückliche Anweisung des Projektinhabers, von einem sauberen `main` gleich `origin/main` mit grüner CI `Check`:
 
 1. **Fehlende Migration zuerst.** Neue Migrationen produktiv einspielen, bevor der passende Client erscheint (siehe unten).
 2. **Veröffentlichen.**
@@ -59,11 +59,11 @@ Nur auf Christians ausdrückliche Anweisung, von einem sauberen `main` gleich `o
 - Vorher die betroffenen Tabellen in eine private interne Sicherung kopieren (ohne Browserrechte) und danach Bestand, RLS und Policies vergleichen. Dateiname, SHA-256, Zeitpunkt und Ergebnis privat protokollieren, nie im Repository.
 - Danach bei Bedarf den Schemacache aktualisieren: `NOTIFY pgrst, 'reload schema';`
 - „Spalte existiert bereits“ ist Anlass zum Abgleich, nicht zum Wiederholen. **Migration 008 (einmalige Bestandskorrektur) nie erneut ausführen.**
-- Spielstand-Formate: Jede Formatänderung braucht eine neue Migration und einen bestandenen Test mit allen historischen Fixtures unter `tests/fixtures/`; Fixtures ergänzen, nie überschreiben.
+- Spielstand-Formate: Jede Formatänderung braucht eine neue Migration und einen bestandenen Test mit allen historischen Fixtures unter `tests/fixtures/`; Fixtures ergänzen, nie überschreiben. Neue Regelversionen verarbeiten offene ältere Vorgänge weiterhin nach deren ursprünglichen Regeln.
 
 ## Rückfall
 
-- Vor der Veröffentlichung bleibt der alte Client aktiv; eine fehlgeschlagene Migration wird transaktional zurückgerollt. Additive Migrationen dürfen bei einem Client-Rückfall stehen bleiben.
+- Vor der Veröffentlichung bleibt der alte Client aktiv; eine fehlgeschlagene Migration wird transaktional zurückgerollt. Additive Migrationen dürfen bei einem Client-Rückfall stehen bleiben; neue Daten bleiben gespeichert, auch wenn ein älterer Client sie (z. B. eine neue Ereignisart) nicht anzeigt.
 - Nach der Veröffentlichung nur einen geprüften kompatiblen Stand erneut veröffentlichen, z. B. den vorherigen Release-Tag (Pages-Workflow manuell auf diesem Ref starten, sofern die Umgebungsregeln es erlauben, sonst einen Revert über `main`). Nie Commits aus der Zeit vor der Historienbereinigung veröffentlichen; deren Clients passen nicht zum Produktionsvertrag.
 - Keine Datenrückschreibung, kein Auth-Reset, kein Löschen von Sitzungen, Einträgen oder Spielständen als vermeintliche Reparatur.
 
@@ -74,9 +74,9 @@ CSV ist ein lesbarer Export ohne UUIDs, Versionen, Einstellungen, Mitgliedschaft
 Ein vollständiger Sicherungssatz liegt verschlüsselt und zugriffsbeschränkt außerhalb des Repositorys und umfasst:
 
 - Schema und Daten von `public`, `private`, `auth` und `supabase_migrations`: Ereignisse, Einstellungen, Mitgliedschaften und Profile, UUID-Nachweise, private interne Sicherungen, Spiel- und Abenteuerstände samt Vorgangs- und Speichernachweisen sowie Constraints, Trigger, Funktionen, Rechte und RLS.
-- Das private Migrationsprotokoll, den Git-Commit bzw. Release-Tag und die Projektkonfiguration (Registrierung aus, Site URL, öffentliche Browservariablen).
+- Das private Migrationsprotokoll, den Git-Commit bzw. Release-Tag, PostgreSQL-/Supabase-Versionen und die Projektkonfiguration (Registrierung aus, Site URL, öffentliche Browservariablen).
 
-Vor jeder Schema- oder Datenkorrektur neu sichern. Eine Sicherung gilt erst als vorhanden, wenn ihr Restore geprüft ist.
+Vor jeder Schema- oder Datenkorrektur neu sichern, zusätzlich regelmäßig nach dem vertretbaren maximalen Datenverlust. Während getrennter Dumps Schreibzugriffe pausieren. Eine Sicherung gilt erst als vorhanden, wenn ihr Restore geprüft ist.
 
 Lokal geprüfter Ablauf mit synthetischen Daten (Dump und Restore in kurzlebige Datenbanken, Vergleich aller Tabellen, Zugriffs- und Idempotenzprüfungen):
 
@@ -93,7 +93,7 @@ Wiederherstellung in ein verwaltetes Projekt nach der [Supabase-Anleitung für B
 3. Schema- und Migrationsstand mit dem gesicherten Commit abgleichen; nur tatsächlich neuere Migrationen anwenden.
 4. Zeilenzahlen, genau zwei Mitgliedschaften, RLS, unzugängliche private Tabellen und Versionsschutz prüfen; keine Testeinträge zwischen echte Daten schreiben.
 5. Site URL und öffentliche Variablen setzen, passenden Client veröffentlichen, auf beiden Geräten neu anmelden.
-6. Die alte Sicherung behalten, bis Daten und Zugang auf beiden Geräten bestätigt sind.
+6. Die alte Sicherung behalten, bis Daten und Zugang auf beiden Geräten bestätigt sind. Bei Fehlern nicht weiter migrieren oder den Quellbestand löschen, sondern das leere Ziel erneut aus der Sicherung aufbauen.
 
 Nur lokal vorgemerkte, noch nicht bestätigte Speicherungen liegen kontogebunden auf dem jeweiligen Gerät und sind nicht Teil einer Datenbanksicherung.
 
