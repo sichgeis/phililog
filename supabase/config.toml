@@ -1,4 +1,4 @@
-# Local development only. Production setup is documented in docs/setup.md.
+# Local development only. Production setup is documented in docs/operations.md.
 project_id = "phililog"
 
 [api]
